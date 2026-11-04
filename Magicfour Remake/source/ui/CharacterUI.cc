@@ -250,3 +250,17 @@ void CharacterUI::DrawSkillPower(D2DClass* direct2D,
 	}
 
 }
+
+void CharacterUI::DrawInDangerEffect(D2DClass* direct2D, const UIContext& context, float opacity)
+{
+	auto dest = D2D1::RectF(0, 0,
+		context.f_screen_width_,
+		context.f_screen_height_
+	);
+	auto source = D2D1::RectF(0, 0,
+		context.bitmaps_.get("in_danger").get()->GetWidth(),
+		context.bitmaps_.get("in_danger").get()->GetHeight()
+	);
+
+	direct2D->RenderBitmap(context.bitmaps_.get("in_danger").get(), dest, source, opacity);
+}

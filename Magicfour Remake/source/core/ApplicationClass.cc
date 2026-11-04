@@ -29,6 +29,7 @@
 #include "shader/StoneShaderClass.hh"
 #include "shader/TextureShaderClass.hh"
 #include "shader/CharacterShaderClass.hh"
+#include "shader/RainbowShaderClass.hh"
 
 #include "game-object/CharacterClass.hh"
 #include "game-object/MonsterClass.hh"
@@ -250,6 +251,7 @@ void ApplicationClass::ProcessRenderQueue()
 	shader_manager_->normalMap_shader_->ProcessRenderQueue(direct3d_->GetDeviceContext());
 	shader_manager_->stone_shader_	  ->ProcessRenderQueue(direct3d_->GetDeviceContext());
 	shader_manager_->character_shader_->ProcessRenderQueue(direct3d_->GetDeviceContext());
+	shader_manager_->rainbow_shader_  ->ProcessRenderQueue(direct3d_->GetDeviceContext());
 	
 	direct3d_->SetDepthStencilState(D3DClass::DepthStencilMode::Transparent3D);
 	direct3d_->SetAlphaBlending(D3DClass::BlendStateMode::AlphaEnable); // Turn on alpha blending for the fire transparency.

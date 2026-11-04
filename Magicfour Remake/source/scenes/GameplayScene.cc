@@ -26,6 +26,7 @@
 #include "shader/FireShaderClass.hh"
 #include "shader/CharacterShaderClass.hh"
 #include "shader/ParticleShaderClass.hh"
+#include "shader/RainbowShaderClass.hh"
 
 #include "map/GroundClass.hh"
 #include "map/FieldClass.hh"
@@ -254,6 +255,7 @@ void GameplayScene::Render(time_t scene_time, time_t time_delta, ShaderManager* 
 	shader_manager->character_shader_->EnableShaderForFrame(vp_matrix);
 	shader_manager->fire_shader_->EnableShaderForFrame(vp_matrix, game_time_ * 0.0004f);
 	shader_manager->particle_shader_->EnableShaderForFrame(vp_matrix);
+	shader_manager->rainbow_shader_->EnableShaderForFrame(vp_matrix, light_->GetDirection(), light_->GetDiffuseColor(), game_time_ * 0.0004f);
 }
 
 void GameplayScene::RenderUI(time_t scene_time, time_t time_delta, UserInterfaceClass* user_interface)

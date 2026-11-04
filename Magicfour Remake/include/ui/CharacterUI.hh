@@ -26,4 +26,5 @@ public:
 	static void DrawSkillPower(class D2DClass* direct2D,
 		int skill_type, int skill_power, time_t skill_learned_elapsed_time,
 		float skill_stone_screen_x, float skill_stone_screen_y);
+	static void DrawInDangerEffect(class D2DClass* direct2D, const UIContext& context, float opacity);
 };

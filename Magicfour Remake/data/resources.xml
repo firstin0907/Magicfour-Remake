@@ -90,6 +90,7 @@
   <Bitmap name="skill_gauge_gray" src="data/texture/user_interface/skill_gauge_gray.png"/>
   <Bitmap name="skill_gauge_rainbow" src="data/texture/user_interface/skill_gauge_rainbow.png"/>
   <Bitmap name="combo_stroke" src="data/texture/user_interface/combo_stroke.png"/>
+  <Bitmap name="in_danger" src="data/texture/user_interface/in_danger.png"/>
   
   <!-- Fonts for UI -->
   <Fonts>

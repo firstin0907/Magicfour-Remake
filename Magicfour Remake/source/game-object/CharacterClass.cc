@@ -21,6 +21,7 @@
 #include "shader/LightShaderClass.hh"
 #include "shader/StoneShaderClass.hh"
 #include "shader/ParticleShaderClass.hh"
+#include "shader/RainbowShaderClass.hh"
 
 #include "util/ResourceMap.hh"
 
@@ -367,14 +368,25 @@ bool CharacterClass::Frame(time_t curr_time, time_t time_delta, SoundClass* soun
 void CharacterClass::Draw(time_t curr_time, time_t time_delta, ShaderManager* shader_manager,
 	class GraphicResources* graphic_resources) const
 {
-	ID3D11ShaderResourceView* char_texture = graphic_resources->models_.get("cube")->GetDiffuseTexture();
-	if (curr_time <= GetTimeInvincibleEnd()) char_texture = graphic_resources->textures_.get("rainbow")->GetTexture();
-
-	auto char_model_matrices = GetShapeMatrices(curr_time);
-	for (auto& [name, box] : char_model_matrices)
+	if(curr_time <= GetTimeInvincibleEnd() && state_ != CharacterState::kDie)
 	{
-		shader_manager->light_shader_->PushRenderQueue(graphic_resources->models_.get("cube"),
-			box * GetLocalWorldMatrix(), char_texture);
+		ID3D11ShaderResourceView* char_texture = graphic_resources->textures_.get("rainbow")->GetTexture();
+		auto char_model_matrices = GetShapeMatrices(curr_time);
+		for (auto& [name, box] : char_model_matrices)
+		{
+			shader_manager->rainbow_shader_->PushRenderQueue(graphic_resources->models_.get("cube"),
+				box * GetLocalWorldMatrix(), char_texture);
+		}
+	}
+	else
+	{
+		ID3D11ShaderResourceView* char_texture = graphic_resources->models_.get("cube")->GetDiffuseTexture();
+		auto char_model_matrices = GetShapeMatrices(curr_time);
+		for (auto& [name, box] : char_model_matrices)
+		{
+			shader_manager->light_shader_->PushRenderQueue(graphic_resources->models_.get("cube"),
+				box * GetLocalWorldMatrix(), char_texture);
+		}
 	}
 
 	/// 하하하 이제부터 리깅 된 모델로 그릴거야 하하하
@@ -534,6 +546,13 @@ void CharacterClass::DrawUI(time_t curr_time, time_t time_delta, UserInterfaceCl
 	float screen_x, screen_y;
 	ui->CalculateScreenPos(GetLocalWorldMatrix(), screen_x, screen_y);
 
+	if (skill_[0].skill_type == 0) // No skill left
+	{
+		static auto pseudoSin = [](float t) { float x = t - std::floor(t); return 4.0f * x * (1.0f - x); };
+		const float elapsed_sec = (skill_[0].learned_time - curr_time) / 1000.0f;
+		CharacterUI::DrawInDangerEffect(ui->GetContext().direct2d_, ui->GetContext(), pseudoSin(elapsed_sec));
+	}
+
 	CharacterUI::DrawScoreAndCombo	(ui->GetContext().direct2d_, ui->GetContext(), this, curr_time);
 	CharacterUI::DrawSkillGauge		(ui->GetContext().direct2d_, ui->GetContext(), screen_x, screen_y, GetCooltimeGaugeRatio(curr_time));
 	CharacterUI::DrawInvincibleGauge(ui->GetContext().direct2d_, ui->GetContext(), screen_x, screen_y, GetInvincibleGaugeRatio(curr_time));
@@ -680,6 +699,7 @@ bool CharacterClass::OnCollided(time_t curr_time, int vx)
 				{
 					skill_[i].skill_type = 0;
 					skill_[i].is_part_of_skillbonus = 0;
+					skill_[i].learned_time = curr_time; // record the time when the skill is lost.
 					break;
 				}
 			}
