@@ -21,6 +21,7 @@
 #include "shader/LightShaderClass.hh"
 #include "shader/StoneShaderClass.hh"
 #include "shader/ParticleShaderClass.hh"
+#include "shader/RainbowShaderClass.hh"
 
 #include "util/ResourceMap.hh"
 
@@ -367,14 +368,25 @@ bool CharacterClass::Frame(time_t curr_time, time_t time_delta, SoundClass* soun
 void CharacterClass::Draw(time_t curr_time, time_t time_delta, ShaderManager* shader_manager,
 	class GraphicResources* graphic_resources) const
 {
-	ID3D11ShaderResourceView* char_texture = graphic_resources->models_.get("cube")->GetDiffuseTexture();
-	if (curr_time <= GetTimeInvincibleEnd()) char_texture = graphic_resources->textures_.get("rainbow")->GetTexture();
-
-	auto char_model_matrices = GetShapeMatrices(curr_time);
-	for (auto& [name, box] : char_model_matrices)
+	if(curr_time <= GetTimeInvincibleEnd())
 	{
-		shader_manager->light_shader_->PushRenderQueue(graphic_resources->models_.get("cube"),
-			box * GetLocalWorldMatrix(), char_texture);
+		ID3D11ShaderResourceView* char_texture = graphic_resources->textures_.get("rainbow")->GetTexture();
+		auto char_model_matrices = GetShapeMatrices(curr_time);
+		for (auto& [name, box] : char_model_matrices)
+		{
+			shader_manager->rainbow_shader_->PushRenderQueue(graphic_resources->models_.get("cube"),
+				box * GetLocalWorldMatrix(), char_texture);
+		}
+	}
+	else
+	{
+		ID3D11ShaderResourceView* char_texture = graphic_resources->models_.get("cube")->GetDiffuseTexture();
+		auto char_model_matrices = GetShapeMatrices(curr_time);
+		for (auto& [name, box] : char_model_matrices)
+		{
+			shader_manager->light_shader_->PushRenderQueue(graphic_resources->models_.get("cube"),
+				box * GetLocalWorldMatrix(), char_texture);
+		}
 	}
 
 	/// 하하하 이제부터 리깅 된 모델로 그릴거야 하하하

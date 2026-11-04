@@ -167,6 +167,7 @@
     <ClCompile Include="source\shader\LightShaderClass.cc" />
     <ClCompile Include="source\shader\NormalMapShaderClass.cc" />
     <ClCompile Include="source\shader\ParticleShaderClass.cc" />
+    <ClCompile Include="source\shader\RainbowShaderClass.cc" />
     <ClCompile Include="source\shader\ShaderClass.cc" />
     <ClCompile Include="source\shader\ShaderManager.cc" />
     <ClCompile Include="source\shader\StoneShaderClass.cc" />
@@ -227,6 +228,7 @@
     <ClInclude Include="include\shader\LightShaderClass.hh" />
     <ClInclude Include="include\shader\NormalMapShaderClass.hh" />
     <ClInclude Include="include\shader\ParticleShaderClass.hh" />
+    <ClInclude Include="include\shader\RainbowShaderClass.hh" />
     <ClInclude Include="include\shader\ShaderClass.hh" />
     <ClInclude Include="include\shader\ShaderManager.hh" />
     <ClInclude Include="include\shader\StoneShaderClass.hh" />

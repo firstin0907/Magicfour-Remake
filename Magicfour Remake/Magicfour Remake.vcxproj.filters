@@ -221,6 +221,9 @@
     <ClCompile Include="source\core\configuration\ConfigManager.cc">
       <Filter>소스 파일\core\configuaration</Filter>
     </ClCompile>
+    <ClCompile Include="source\shader\RainbowShaderClass.cc">
+      <Filter>소스 파일\shader</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="include\util\RandomClass.hh">
@@ -411,6 +414,9 @@
     </ClInclude>
     <ClInclude Include="include\core\configuration\ConfigDefinitions.hh">
       <Filter>헤더 파일\core\configuaration</Filter>
+    </ClInclude>
+    <ClInclude Include="include\shader\RainbowShaderClass.hh">
+      <Filter>헤더 파일\shader</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
