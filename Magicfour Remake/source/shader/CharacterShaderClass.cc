@@ -9,12 +9,37 @@
 #include "graphics/FrustumCuller.hh"
 
 CharacterShaderClass::CharacterShaderClass(ID3D11Device* device, ID3D11DeviceContext* device_context, HWND hwnd)
+	: ShaderClass(device, L"shader/character.vs", L"shader/character.ps", GetInputDescriptor())
 {
 	// Initialize the vertex and pixel shaders.
-	InitializeShader(device, device_context, hwnd, L"shader/character.vs", L"shader/character.ps");
+	InitializeShader(device);
 }
 
 CharacterShaderClass::~CharacterShaderClass() = default;
+
+constexpr ShaderClass::InputDescVector CharacterShaderClass::GetInputDescriptor()
+{
+	auto polygon_layout = ShaderClass::CreateInputDescriptor(2);
+
+	polygon_layout[0].SemanticName = "POSITION";
+	polygon_layout[0].Format = DXGI_FORMAT_R32G32B32_FLOAT;
+
+	polygon_layout[1].SemanticName = "TEXCOORD";
+	polygon_layout[1].Format = DXGI_FORMAT_R32G32_FLOAT;
+
+	polygon_layout[2].SemanticName = "NORMAL";
+	polygon_layout[2].Format = DXGI_FORMAT_R32G32B32_FLOAT;
+
+    polygon_layout[3].SemanticName = "BONEIDS";
+    polygon_layout[3].Format = DXGI_FORMAT_R32G32B32A32_SINT;
+
+    polygon_layout[4].SemanticName = "WEIGHTS";
+    polygon_layout[4].Format = DXGI_FORMAT_R32G32B32A32_FLOAT;
+
+	return polygon_layout;
+}
+
+
 
 void CharacterShaderClass::PushRenderQueue(std::shared_ptr<FbxModel> model, XMMATRIX world_matrix)
 {
@@ -73,42 +98,8 @@ void CharacterShaderClass::ProcessRenderQueue(ID3D11DeviceContext* device_contex
 	enabled_for_frame_ = false;
 }
 
-void CharacterShaderClass::InitializeShader(ID3D11Device* device,
-	ID3D11DeviceContext* device_context, HWND hwnd,
-	const WCHAR* vs_filename, const WCHAR* ps_filename)
+void CharacterShaderClass::InitializeShader(ID3D11Device* device)
 {
-	constexpr int kNumOfElements = 5;
-	D3D11_INPUT_ELEMENT_DESC polygon_layout[kNumOfElements];
-
-	// Create the vertex input layout description.
-	// This setup needs to match the VertexType stucture in the ModelClass and in the shader.
-	for (int i = 0; i < kNumOfElements; i++)
-	{
-		polygon_layout[i].SemanticIndex = 0;
-		polygon_layout[i].InputSlot = 0;
-		polygon_layout[i].InstanceDataStepRate = 0;
-		polygon_layout[i].InputSlotClass = D3D11_INPUT_PER_VERTEX_DATA;
-		polygon_layout[i].AlignedByteOffset = D3D11_APPEND_ALIGNED_ELEMENT;
-	}
-	polygon_layout[0].AlignedByteOffset = 0;
-
-	polygon_layout[0].SemanticName = "POSITION";
-	polygon_layout[0].Format = DXGI_FORMAT_R32G32B32_FLOAT;
-
-	polygon_layout[1].SemanticName = "TEXCOORD";
-	polygon_layout[1].Format = DXGI_FORMAT_R32G32_FLOAT;
-
-	polygon_layout[2].SemanticName = "NORMAL";
-	polygon_layout[2].Format = DXGI_FORMAT_R32G32B32_FLOAT;
-
-    polygon_layout[3].SemanticName = "BONEIDS";
-    polygon_layout[3].Format = DXGI_FORMAT_R32G32B32A32_SINT;
-
-    polygon_layout[4].SemanticName = "WEIGHTS";
-    polygon_layout[4].Format = DXGI_FORMAT_R32G32B32A32_FLOAT;
-
-	ShaderClass::CreateShaderObject(device, device_context, hwnd, vs_filename, ps_filename, polygon_layout, kNumOfElements);
-
 	// Create the texture sampler state.
 	sample_state_ = ShaderClass::CreateSamplerState(device);
 

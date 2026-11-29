@@ -1,6 +1,6 @@
 #pragma once
 
-#include "shader/ShaderClass.hh"
+import ShaderModule;
 
 #include <d3d11.h>
 #include <d3dcompiler.h>
@@ -51,8 +51,12 @@ private:
 public:
 	StoneShaderClass(ID3D11Device* device, ID3D11DeviceContext* device_context, HWND hwnd);
 	StoneShaderClass(const StoneShaderClass&) = delete;
-	~StoneShaderClass() = default;
+	~StoneShaderClass();
 
+private:
+	static constexpr InputDescVector GetInputDescriptor();
+
+public:
 	void PushRenderQueue(std::shared_ptr<ModelClass> model, XMMATRIX world_matrix, XMFLOAT4 diffuse_color);
 
 	/// @brief Enable the shader for rendering a frame. This function sets the shader parameters.
@@ -66,8 +70,7 @@ public:
 		XMFLOAT3 light_direction, XMFLOAT4 diffuse_color, XMFLOAT3 camera_pos);
 
 private:
-	void InitializeShader(ID3D11Device* device, ID3D11DeviceContext* device_context, HWND hwnd,
-		const WCHAR* vs_filename, const WCHAR* ps_filename);
+	void InitializeShader(ID3D11Device* device);
 
 	void SetShaderParameters(ID3D11DeviceContext* device_context,
 		XMMATRIX, XMMATRIX,

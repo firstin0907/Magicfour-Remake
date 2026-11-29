@@ -224,6 +224,9 @@
     <ClCompile Include="source\shader\RainbowShaderClass.cc">
       <Filter>소스 파일\shader</Filter>
     </ClCompile>
+    <ClCompile Include="include\shader\ShaderBase.ixx">
+      <Filter>헤더 파일\shader</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="include\util\RandomClass.hh">
@@ -242,9 +245,6 @@
       <Filter>헤더 파일\shader</Filter>
     </ClInclude>
     <ClInclude Include="include\shader\NormalMapShaderClass.hh">
-      <Filter>헤더 파일\shader</Filter>
-    </ClInclude>
-    <ClInclude Include="include\shader\ShaderClass.hh">
       <Filter>헤더 파일\shader</Filter>
     </ClInclude>
     <ClInclude Include="include\shader\StoneShaderClass.hh">

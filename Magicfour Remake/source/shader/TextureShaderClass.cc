@@ -9,6 +9,22 @@ TextureShaderClass::TextureShaderClass(HWND hwnd)
 	InitializeShader(hwnd, L"shader/texture.vs", L"shader/texture.ps");
 }
 
+constexpr ShaderClass::InputDescVector TextureShaderClass::GetInputDescriptor()
+{
+  	auto polygon_layout = ShaderClass::CreateInputDescriptor(2);
+
+	polygon_layout[0].SemanticName = "POSITION";
+	polygon_layout[0].Format = DXGI_FORMAT_R32G32B32_FLOAT;
+	polygon_layout[0].AlignedByteOffset = 0;
+
+	polygon_layout[1].SemanticName = "TEXCOORD";
+	polygon_layout[1].Format = DXGI_FORMAT_R32G32_FLOAT;
+	polygon_layout[1].AlignedByteOffset = D3D11_APPEND_ALIGNED_ELEMENT;
+
+	return polygon_layout;
+}
+
+
 
 void TextureShaderClass::Render(ID3D11DeviceContext* device_context, class ModelClass* model,
 	XMMATRIX world_matrix, XMMATRIX vp_matrix, ID3D11ShaderResourceView* texture)
@@ -20,28 +36,7 @@ void TextureShaderClass::Render(ID3D11DeviceContext* device_context, class Model
 void TextureShaderClass::InitializeShader(HWND hwnd,
 	const WCHAR* vs_filename, const WCHAR* ps_filename)
 {
-	constexpr int kNumOfElements = 2;
-	D3D11_INPUT_ELEMENT_DESC polygon_layout[kNumOfElements];
-
-	// Create the vertex input layout description.
-	// This setup needs to match the VertexType stucture in the ModelClass and in the shader.
-	for (int i = 0; i < kNumOfElements; i++)
-	{
-		polygon_layout[i].SemanticIndex = 0;
-		polygon_layout[i].InputSlot = 0;
-		polygon_layout[i].InstanceDataStepRate = 0;
-		polygon_layout[i].InputSlotClass = D3D11_INPUT_PER_VERTEX_DATA;
-	}
-
-	polygon_layout[0].SemanticName = "POSITION";
-	polygon_layout[0].Format = DXGI_FORMAT_R32G32B32_FLOAT;
-	polygon_layout[0].AlignedByteOffset = 0;
-
-	polygon_layout[1].SemanticName = "TEXCOORD";
-	polygon_layout[1].Format = DXGI_FORMAT_R32G32_FLOAT;
-	polygon_layout[1].AlignedByteOffset = D3D11_APPEND_ALIGNED_ELEMENT;
-
-	CreateShaderObject(hwnd, vs_filename, ps_filename, polygon_layout, kNumOfElements);
+	CreateShaderObject(hwnd, vs_filename, ps_filename, GetInputDescriptor());
 
 	// Create the texture sampler state.
 	sample_state_ = CreateSamplerState();

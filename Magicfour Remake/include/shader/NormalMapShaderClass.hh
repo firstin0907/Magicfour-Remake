@@ -9,7 +9,7 @@
 #include <unordered_map>
 #include <vector>
 
-#include "ShaderClass.hh"
+import ShaderModule;
 
 class D3DClass;
 class ModelClass;
@@ -51,8 +51,12 @@ private:
 public:
 	NormalMapShaderClass(ID3D11Device* device, ID3D11DeviceContext* device_context, HWND hwnd);
 	NormalMapShaderClass(const NormalMapShaderClass&) = delete;
-	~NormalMapShaderClass() = default;
+	~NormalMapShaderClass();
 
+private:
+	static constexpr InputDescVector GetInputDescriptor();
+
+public:
 	void PushRenderQueue(std::shared_ptr<ModelClass> model, XMMATRIX world_matrix);
 	void PushRenderQueue(std::shared_ptr<ModelClass> model, XMMATRIX world_matrix,
 		ID3D11ShaderResourceView* diffuse_texture,
@@ -66,8 +70,7 @@ public:
 	void ProcessRenderQueue(ID3D11DeviceContext* device_context);
 
 private:
-	void InitializeShader(ID3D11Device* device, ID3D11DeviceContext* device_context, HWND hwnd,
-		const WCHAR* vs_filename, const WCHAR* ps_filename);
+	void InitializeShader(ID3D11Device* device);
 
 	void SetShaderParameters(ID3D11DeviceContext* device_context,
 		XMMATRIX, XMMATRIX,

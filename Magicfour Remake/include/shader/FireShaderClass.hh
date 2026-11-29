@@ -1,6 +1,6 @@
 #pragma once
 
-#include "ShaderClass.hh"
+import ShaderModule;
 
 #include <d3d11.h>
 #include <d3dcompiler.h>
@@ -52,6 +52,10 @@ public:
 	FireShaderClass(const FireShaderClass&) = delete;
 	~FireShaderClass();
 
+private:
+	static constexpr InputDescVector GetInputDescriptor();
+
+public:
 	void PushRenderQueue(std::shared_ptr<ModelClass> model,
 		XMMATRIX mvp_matrix,
 		ID3D11ShaderResourceView* fire_texture,
@@ -81,8 +85,7 @@ public:
 	void ProcessRenderQueue(ID3D11DeviceContext* device_context);
 
 private:
-	void InitializeShader(ID3D11Device* device, ID3D11DeviceContext* device_context, HWND hwnd,
-		const WCHAR* vs_filename, const WCHAR* ps_filename);
+	void InitializeShader(ID3D11Device* device);
 
 	void SetShaderParameters(
 		ID3D11DeviceContext* device_context,

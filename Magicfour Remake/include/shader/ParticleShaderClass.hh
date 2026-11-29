@@ -9,7 +9,7 @@
 #include <unordered_map>
 #include <vector>
 
-#include "ShaderClass.hh"
+import ShaderModule;
 
 class D3DClass;
 class ParticleSystemBaseClass;
@@ -32,8 +32,12 @@ private:
 public:
 	ParticleShaderClass(ID3D11Device* device, ID3D11DeviceContext* device_context, HWND hwnd);
 	ParticleShaderClass(const ParticleShaderClass&) = delete;
-	~ParticleShaderClass() = default;
+	~ParticleShaderClass();
 
+private:
+	static constexpr InputDescVector GetInputDescriptor();
+
+public:
 	void PushRenderQueue(std::shared_ptr<ParticleSystemBaseClass> model,
 		XMMATRIX world_matrix);
 
@@ -43,8 +47,7 @@ public:
 	void ProcessRenderQueue(ID3D11DeviceContext* device_context);
 
 private:
-	void InitializeShader(ID3D11Device* device, ID3D11DeviceContext* device_context, HWND hwnd,
-		const WCHAR* vs_filename, const WCHAR* ps_filename);
+	void InitializeShader(ID3D11Device* device);
 
 	bool SetShaderParameters(ID3D11DeviceContext* device_context,
 		XMMATRIX world_matrix, XMMATRIX vp_matrix,

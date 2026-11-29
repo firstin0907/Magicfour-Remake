@@ -132,6 +132,7 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="include\shader\ShaderBase.ixx" />
     <ClCompile Include="source\core\AnimatedObjectClass.cc" />
     <ClCompile Include="source\core\ApplicationClass.cc" />
     <ClCompile Include="source\core\CameraClass.cc" />
@@ -229,7 +230,6 @@
     <ClInclude Include="include\shader\NormalMapShaderClass.hh" />
     <ClInclude Include="include\shader\ParticleShaderClass.hh" />
     <ClInclude Include="include\shader\RainbowShaderClass.hh" />
-    <ClInclude Include="include\shader\ShaderClass.hh" />
     <ClInclude Include="include\shader\ShaderManager.hh" />
     <ClInclude Include="include\shader\StoneShaderClass.hh" />
     <ClInclude Include="include\ui\CharacterUI.hh" />

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "shader/ShaderClass.hh"
+import ShaderModule;
 
 #include <d3d11.h>
 #include <d3dcompiler.h>
@@ -55,6 +55,10 @@ public:
     CharacterShaderClass(const CharacterShaderClass&) = delete;
     ~CharacterShaderClass();
 
+private:
+	static constexpr InputDescVector GetInputDescriptor();
+
+public:
     void PushRenderQueue(std::shared_ptr<FbxModel> model, XMMATRIX world_matrix);
 
 	/// @brief Enable the shader for rendering a frame. This function sets the shader parameters.
@@ -64,8 +68,7 @@ public:
 
 
 private:
-    void InitializeShader(ID3D11Device* device, ID3D11DeviceContext* device_context, HWND hwnd,
-        const WCHAR* vs_filename, const WCHAR* ps_filename);
+    void InitializeShader(ID3D11Device* device);
 
     void SetShaderParameters(ID3D11DeviceContext* device_context,
         const RenderCommand& render_command, XMMATRIX vp_matrix);

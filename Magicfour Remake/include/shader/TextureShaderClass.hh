@@ -1,6 +1,6 @@
 #pragma once
 
-#include "ShaderClass.hh"
+import ShaderModule;
 
 #include <d3d11.h>
 #include <d3dcompiler.h>
@@ -28,8 +28,12 @@ private:
 public:
 	TextureShaderClass(ID3D11DeviceContext* device_context, HWND hwnd);
 	TextureShaderClass(const TextureShaderClass& other) = delete;
-	~TextureShaderClass() = default;
+	~TextureShaderClass();
 
+private:
+	static constexpr InputDescVector GetInputDescriptor();
+
+public:
 	void Render(class ModelClass* model,
 		XMMATRIX world_matrix, XMMATRIX vp_matrix, ID3D11ShaderResourceView* texture);
 
