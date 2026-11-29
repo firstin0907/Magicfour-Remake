@@ -19,7 +19,7 @@ CharacterShaderClass::~CharacterShaderClass() = default;
 
 constexpr ShaderClass::InputDescVector CharacterShaderClass::GetInputDescriptor()
 {
-	auto polygon_layout = ShaderClass::CreateInputDescriptor(2);
+	auto polygon_layout = ShaderClass::CreateInputDescriptor(5);
 
 	polygon_layout[0].SemanticName = "POSITION";
 	polygon_layout[0].Format = DXGI_FORMAT_R32G32B32_FLOAT;
