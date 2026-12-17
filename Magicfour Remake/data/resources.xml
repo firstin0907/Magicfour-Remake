@@ -80,8 +80,10 @@
   </Model>
 
   
+  <Texture name="stonetexture" src="data/texture/stone01.tga"/>
   <Texture name="rainbow" src="data/texture/skill_gauge_rainbow.png"/>
   <Texture name="background" src="data/texture/background.jpg"/>
+  
   <Bitmap name="title_background" src="data/texture/background2.jpg"/>
   <Bitmap name="logo" src="data/texture/user_interface/logo.png"/>
 

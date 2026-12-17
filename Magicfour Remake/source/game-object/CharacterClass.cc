@@ -1,5 +1,6 @@
 #include "game-object/CharacterClass.hh"
 
+#include <algorithm>
 #include <Windows.h>
 
 #include "core/global.hh"
@@ -41,6 +42,18 @@ constexpr double kYRotationDeg = XM_PIDIV2;
 
 namespace
 {
+	// Pseudo-sine function, which is periodic with period 1 and has a peak at t = 0.5.
+	static auto pseudoSin = [](float t) {
+		float x = t - std::floor(t);
+		return 4.0f * x * (1.0f - x);
+	};
+
+	// Pseudo-sine pulse function, which is 0 outside of [0, 1] and has a peak at t = 0.5.
+	static auto pseudoSinPulse = [](float t) {
+		if (t < 0.0f || t > 1.0f) return 0.0f;
+		return 4.0f * t * (1.0f - t);
+	};
+
 	std::unordered_map<std::string, std::string> kBvhToFbx = {
 		// --- Root & Body Core (몸통) ---
 		// {"hip",            "rp_nathan_animated_003_walking_hip"},
@@ -368,28 +381,42 @@ bool CharacterClass::Frame(time_t curr_time, time_t time_delta, SoundClass* soun
 void CharacterClass::Draw(time_t curr_time, time_t time_delta, ShaderManager* shader_manager,
 	class GraphicResources* graphic_resources) const
 {
-	if(curr_time <= GetTimeInvincibleEnd() && state_ != CharacterState::kDie)
 	{
-		ID3D11ShaderResourceView* char_texture = graphic_resources->textures_.get("rainbow")->GetTexture();
-		auto char_model_matrices = GetShapeMatrices(curr_time);
-		for (auto& [name, box] : char_model_matrices)
+		bool is_invincible = (curr_time <= GetTimeInvincibleEnd() && state_ != CharacterState::kDie);
+		ID3D11ShaderResourceView* char_texture =
+			graphic_resources->textures_.get(is_invincible ? "rainbow" : "stonetexture")->GetTexture();
+
+		for (auto& [name, box] : GetShapeMatrices(curr_time))
 		{
-			shader_manager->rainbow_shader_->PushRenderQueue(graphic_resources->models_.get("cube"),
+			if(is_invincible) shader_manager->rainbow_shader_->PushRenderQueue(graphic_resources->models_.get("cube"),
 				box * GetLocalWorldMatrix(), char_texture);
+				
+			else shader_manager->light_shader_->PushRenderQueue(graphic_resources->models_.get("cube"),
+				box* GetLocalWorldMatrix(), char_texture);
 		}
-	}
-	else
-	{
-		ID3D11ShaderResourceView* char_texture = graphic_resources->models_.get("cube")->GetDiffuseTexture();
-		auto char_model_matrices = GetShapeMatrices(curr_time);
-		for (auto& [name, box] : char_model_matrices)
+
+		// Draw Running Dust
+		if (state_ == CharacterState::kRun)
 		{
-			shader_manager->light_shader_->PushRenderQueue(graphic_resources->models_.get("cube"),
-				box * GetLocalWorldMatrix(), char_texture);
+			if (prev_state_ != CharacterState::kRun && curr_time - time_delta < state_start_time_)
+			{
+				// If state just changed to run, reset the particle system to make sure the particles are emitted from the start.
+				graphic_resources->particle_system_.get("dust-spread")->Clear();
+			}
+			else
+			{
+				// Draw from the second frame, to avoid the dust appearing at the start of the run.
+				shader_manager->particle_shader_->PushRenderQueue(
+					graphic_resources->particle_system_.get("dust-spread"),
+					XMMatrixRotationZ(
+						direction_ == direction_t::kLeftForword ? 0 : XM_PI) * GetLocalWorldMatrix()
+				);
+			}
 		}
 	}
 
-	/// 하하하 이제부터 리깅 된 모델로 그릴거야 하하하
+	/// TODO: 하하하 이제부터 리깅 된 모델로 그릴거야 하하하
+	/*
 	auto nam2 = [&](CharacterState state, float state_elapsed_seconds) -> AnimatedObjectClass::FrameShape
 		{
 			XMMATRIX root_transform = XMMatrixRotationY(DIR_WEIGHT(direction_, XM_PI * 0.65f));
@@ -446,8 +473,6 @@ void CharacterClass::Draw(time_t curr_time, time_t time_delta, ShaderManager* sh
 					50 + state_elapsed_seconds / 0.00433333);
 			}
 		};
-
-
 	auto current_shape2 = nam2(state_, (float)GetStateTime(curr_time) / 1000.0f);
 	AnimatedObjectClass::FrameShape current_shape3;
 	for (auto& [name, matrix] : current_shape2)
@@ -476,10 +501,7 @@ void CharacterClass::Draw(time_t curr_time, time_t time_delta, ShaderManager* sh
 		);
 	}
 
-
-
 	double scaling = 0.05;
-	/*
 	shader_manager->character_shader_->PushRenderQueue(
 		fbx_graphic_resources->models.get("character"),
 		DirectX::XMMatrixRotationY(M_PI_2) *
@@ -488,51 +510,55 @@ void CharacterClass::Draw(time_t curr_time, time_t time_delta, ShaderManager* sh
 		* GetLocalWorldMatrix()
 	);*/
 
-	XMMATRIX skill_stone_pos = GetSkillStonePos(curr_time);
+	
 
-	int sb_count = 0;
-	time_t elapsed_time_for_sb = curr_time - GetSkill(3).learned_time;
-	for (int i = 0; i < 4; i++)
+	// Draw Skills
 	{
-		const int type = GetSkill(i).skill_type;
-		const int power = GetSkill(i).skill_power;
-		if (type == 0) break;
+		constexpr time_t kFlikeringPeriod = 5'000ull;
 
-		const float scale = (power + 13) * 0.04f;
-		float brightness = 0.0f;
+		XMMATRIX skill_stone_pos = GetSkillStonePos(curr_time);
+		time_t effect_time = (curr_time - GetSkill(3).learned_time) % kFlikeringPeriod;
 
-		if (GetSkill(i).is_part_of_skillbonus)
+		int sb_count = 0;
+		for (int i = 0; i < 4; i++)
 		{
-			const time_t local_time = (elapsed_time_for_sb + 5'000 - 400 * ++sb_count) % 5'000;
-			if (local_time <= 800.0f) brightness = max(0.0f, sin(local_time / 200.0f));
+			const int type = GetSkill(i).skill_type;
+			if (type == 0) break;
 
-			const time_t global_time = (elapsed_time_for_sb + 5'000 - 2'000) % 5'000;
-			if (global_time <= 1200.0f) brightness = max(0.0f, sin(global_time / 300.0f));
+			float brightness = 0.0f;
+			if (GetSkill(i).is_part_of_skillbonus)
+			{
+				++sb_count;
+				brightness = max(
+					pseudoSinPulse((effect_time - sb_count * 400) / 628.0f),
+					pseudoSinPulse((effect_time - 2000) / 942.0f)
+				);
+			}
+
+			constexpr XMFLOAT4 kSkillColor[5] =
+			{
+				{0, 0, 0, 1.0f},
+				{0.9f, 0.1f, 0.3f, 1.0f},
+				{0.2f, 0.8f, 0.1f, 1.0f},
+				{0.1f, 0.3f, 0.9f, 1.0f},
+				{0.2f, 0.1f, 0.1f, 1.0f}
+			};
+
+			const XMFLOAT4 skill_color =
+			{
+				kSkillColor[type].x + (1.0f - kSkillColor[type].x) * brightness * 0.6f,
+				kSkillColor[type].y + (1.0f - kSkillColor[type].y) * brightness * 0.6f,
+				kSkillColor[type].z + (1.0f - kSkillColor[type].z) * brightness * 0.6f,
+				1.0f
+			};
+
+			const float scale = (GetSkill(i).skill_power + 13) * 0.04f;
+			shader_manager->stone_shader_->PushRenderQueue(graphic_resources->models_.get("diamond"),
+				XMMatrixScaling(scale, scale, scale) * skill_stone_pos * XMMatrixTranslation(0, -0.6f * i, 0),
+				skill_color);
 		}
-
-		constexpr XMFLOAT4 kSkillColor[5] =
-		{
-			{0, 0, 0, 1.0f},
-			{0.9f, 0.1f, 0.3f, 1.0f},
-			{0.2f, 0.8f, 0.1f, 1.0f},
-			{0.1f, 0.3f, 0.9f, 1.0f},
-			{0.2f, 0.1f, 0.1f, 1.0f}
-		};
-
-		XMFLOAT4 skill_color = kSkillColor[type];
-		if (brightness > 0.0f)
-		{
-			skill_color.x += (1 - skill_color.x) * brightness * 0.6;
-			skill_color.y += (1 - skill_color.y) * brightness * 0.6;
-			skill_color.z += (1 - skill_color.z) * brightness * 0.6;
-			skill_color.w += (1 - skill_color.w) * brightness * 0.6;
-		}
-
-		shader_manager->stone_shader_->PushRenderQueue(graphic_resources->models_.get("diamond"),
-			XMMatrixScaling(scale, scale, scale) * skill_stone_pos * XMMatrixTranslation(0, -0.6f * i, 0),
-			skill_color);
 	}
-
+	
 
 	// Draw Gaurdian bead
 	for (int i = 0; GetGuardian(i) != nullptr; i++)
@@ -548,7 +574,6 @@ void CharacterClass::DrawUI(time_t curr_time, time_t time_delta, UserInterfaceCl
 
 	if (skill_[0].skill_type == 0) // No skill left
 	{
-		static auto pseudoSin = [](float t) { float x = t - std::floor(t); return 4.0f * x * (1.0f - x); };
 		const float elapsed_sec = (skill_[0].learned_time - curr_time) / 1000.0f;
 		CharacterUI::DrawInDangerEffect(ui->GetContext().direct2d_, ui->GetContext(), pseudoSin(elapsed_sec));
 	}

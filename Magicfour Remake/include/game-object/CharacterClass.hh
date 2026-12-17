@@ -4,6 +4,7 @@
 #include <memory>
 #include <vector>
 #include <utility>
+#include <array>
 
 #include "core/global.hh"
 #include "core/RigidbodyClass.hh"
@@ -25,6 +26,7 @@ private:
 
 	template<typename T>
 	using unique_ptr = std::unique_ptr<T>;
+
 
 public:
 	CharacterClass(int pos_x, int pos_y,
@@ -133,7 +135,9 @@ private:
 
 	// The list of skill which the character has.
 	// And the skill which is spellled.
-	struct SkillType skill_[4], skill_currently_used_;
+	struct SkillType skill_currently_used_;
+	std::array<SkillType, kSkillCapacity> skill_;
+
 	SkillBonus skill_bonus_;
 
 	time_t time_skill_bonus_get_;

@@ -2,6 +2,7 @@
 
 #include <time.h>
 #include <algorithm>
+#include <array>
 
 struct SkillType
 {
@@ -25,7 +26,9 @@ enum class SkillBonus : unsigned int
 	BONUS_NONE
 };
 
-static SkillBonus CalculateSkillBonus(SkillType(&skills)[4])
+static constexpr size_t kSkillCapacity = 4U;
+
+static SkillBonus CalculateSkillBonus(std::array<SkillType, kSkillCapacity>& skills)
 {
 	auto set_is_part_of_skillbonus = [&](int bits)
 	{
