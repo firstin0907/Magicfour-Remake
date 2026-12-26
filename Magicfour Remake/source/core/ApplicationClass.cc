@@ -57,18 +57,6 @@ import TimerModule;
 using namespace std;
 using namespace DirectX;
 
-constexpr float kCameraZPosition = -20.0f;
-constexpr int	kCameraXLimit = 1'500'000;
-constexpr int	kItemDropProbability = 50;
-constexpr XMFLOAT4 kSkillColor[5] =
-{
-	{0, 0, 0, 1.0f},
-	{0.9f, 0.1f, 0.3f, 1.0f},
-	{0.2f, 0.8f, 0.1f, 1.0f},
-	{0.1f, 0.3f, 0.9f, 1.0f},
-	{0.2f, 0.1f, 0.1f, 1.0f}
-};
-
 ApplicationClass::ApplicationClass(ConfigManager* config, HWND hwnd, InputClass* input)
 	: config_(config)
 {
@@ -143,18 +131,6 @@ ApplicationClass::ApplicationClass(ConfigManager* config, HWND hwnd, InputClass*
 	graphic_resources_->models_.loadFromXML("data/resources.xml", "Model", model_loader);
 	graphic_resources_->fbx_models_.loadFromXML("data/resources.xml", "FbxModel", fbxmodel_loader);
 	graphic_resources_->particle_system_.loadFromXML("data/resources.xml", "RadialSpreadParticleSystem", particle_loader);
-	graphic_resources_->particle_system_.insert("star-spread2",
-		make_unique<LinearMoveParticleSystem>(
-			direct3d_->GetDevice(),
-			"data/texture/particle/star1.png",
-			0.2f,
-			100.0f,
-			200,
-			DirectX::XMFLOAT3(-1, -1, -1),
-			DirectX::XMFLOAT3(1, 1, 1),
-			0.005f,
-			0.005f
-		));
 
 	// Create and initialize the light shader object.
 	shader_manager_ = make_unique<ShaderManager>(
@@ -163,15 +139,6 @@ ApplicationClass::ApplicationClass(ConfigManager* config, HWND hwnd, InputClass*
 		hwnd
 	);
 	
-	
-	// Set model of skill object to be rendered.
-	SkillObjectBead::initialize("orb", "fire-effect");
-	SkillObjectSpear::initialize("spear");
-	SkillObjectLeg::initialize("leg");
-	SkillObjectBasic::initialize("basic");
-	SkillObjectShield::initialize("shield");
-	SkillObjectGuardian::initialize("orb");
-
 	timer_ = make_unique<TimerClass>();
 	timer_->Frame();
 
@@ -239,8 +206,6 @@ bool ApplicationClass::Frame(InputClass* input)
 
 	graphic_resources_->particle_system_.get("star-spread")->Frame(curr_time, time_delta, direct3d_->GetDeviceContext());
 	graphic_resources_->particle_system_.get("dust-spread")->Frame(curr_time, time_delta, direct3d_->GetDeviceContext());
-	graphic_resources_->particle_system_.get("star-spread2")->Frame(curr_time, time_delta, direct3d_->GetDeviceContext());
-
 
 	return true;
 }

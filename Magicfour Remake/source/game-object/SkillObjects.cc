@@ -13,14 +13,6 @@
 using namespace std;
 using namespace DirectX;
 
-std::string SkillObjectSpear::model_name_;
-std::string SkillObjectBead::model_name_;
-std::string SkillObjectBead::effect_model_name_;
-std::string SkillObjectLeg::model_name_;
-std::string SkillObjectBasic::model_name_;
-std::string SkillObjectShield::model_name_;
-std::string SkillObjectGuardian::model_name_;
-
 SkillObjectSpear::SkillObjectSpear(int pos_x, int pos_y,
 	int vx, int vy, int skill_level, time_t created_time)
 	: SkillObjectClass(pos_x, pos_y, rect_t{ -30000, -30000, 30000, 30000 },
@@ -119,10 +111,6 @@ XMMATRIX SkillObjectSpear::GetGlobalShapeTransform(time_t curr_time) const
 		* XMMatrixScaling(0.3f, 0.3f, 0.3f) * XMMatrixTranslation(position_.x * kScope, position_.y * kScope, 0.0f);
 }
 
-void SkillObjectSpear::initialize(const std::string& model_name)
-{
-	model_name_ = model_name;
-}
 
 SkillObjectBead::SkillObjectBead(int pos_x, int pos_y,
 	int vx, int vy, int skill_level, time_t created_time)
@@ -224,17 +212,6 @@ XMMATRIX SkillObjectBead::GetGlobalShapeTransform(time_t curr_time) const
 		* XMMatrixTranslation(position_.x * kScope, position_.y * kScope, 0.0f);
 }
 
-void SkillObjectBead::initialize(const std::string& model_name, const std::string& effect_model_name)
-{
-	model_name_ = model_name;
-	effect_model_name_ = effect_model_name;
-}
-
-std::string SkillObjectBead::GetEffectModel()
-{
-	return effect_model_name_;
-}
-
 SkillObjectLeg::SkillObjectLeg(int pos_x, int skill_level, time_t created_time)
 	: SkillObjectClass(pos_x, kGroundY, rect_t{ -50000, -1200000, 50000, 0 },
 		0, 0, skill_level, created_time)
@@ -308,13 +285,6 @@ XMMATRIX SkillObjectLeg::GetGlobalShapeTransform(time_t curr_time) const
 	return GetGlobalRange().toMatrix();
 }
 
-
-void SkillObjectLeg::initialize(const std::string& model_name)
-{
-	model_name_ = model_name;
-}
-
-
 SkillObjectBasic::SkillObjectBasic(int pos_x, int pos_y, int vx,
 	int skill_level, time_t created_time)
 	: SkillObjectClass(pos_x, pos_y,
@@ -376,11 +346,6 @@ void SkillObjectBasic::Draw(time_t curr_time, time_t time_delta, class ShaderMan
 XMMATRIX SkillObjectBasic::GetGlobalShapeTransform(time_t curr_time) const
 {
 	return XMMatrixTranslation(position_.x * kScope, position_.y * kScope, 0.0f);
-}
-
-void SkillObjectBasic::initialize(const std::string& model_name)
-{
-	model_name_ = model_name;
 }
 
 SkillObjectShield::SkillObjectShield(int pos_x, int pos_y,
@@ -468,10 +433,6 @@ XMMATRIX SkillObjectShield::GetGlobalShapeTransform(time_t curr_time) const
 	}	
 }
 
-void SkillObjectShield::initialize(const std::string& model_name)
-{
-	model_name_ = model_name;
-}
 
 SkillObjectGuardian::SkillObjectGuardian()
 	: SkillObjectClass(0, 0, rect_t{ -30000, -30000, 30000, 30000 },
@@ -499,10 +460,5 @@ bool SkillObjectGuardian::OnCollided(MonsterClass* monster, time_t collided_time
 XMMATRIX SkillObjectGuardian::GetGlobalShapeTransform(time_t curr_time) const
 {
 	return XMMatrixTranslation(position_.x * kScope, position_.y * kScope, 0.0f);
-}
-
-void SkillObjectGuardian::initialize(const std::string& model_name)
-{
-	model_name_ = model_name;
 }
 

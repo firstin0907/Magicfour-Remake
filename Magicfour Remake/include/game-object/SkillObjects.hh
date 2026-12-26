@@ -24,12 +24,8 @@ public:
 	virtual bool OnCollided(class MonsterClass* monster, time_t collided_time);
 
 	virtual XMMATRIX GetGlobalShapeTransform(time_t curr_time) const;
-	
-	static void initialize(const std::string& model_name);
 
 private:
-	static std::string model_name_;
-
 	float angle_;
 };
 
@@ -53,14 +49,6 @@ public:
 	virtual bool OnCollided(class MonsterClass* monster, time_t collided_time);
 
 	virtual XMMATRIX GetGlobalShapeTransform(time_t curr_time) const;
-
-	static void initialize(const std::string& model_name, const std::string& effect_model_name);
-
-	virtual std::string GetEffectModel();
-private:
-
-	static std::string model_name_;
-	static std::string effect_model_name_;
 };
 
 class SkillObjectLeg : public SkillObjectClass
@@ -83,11 +71,6 @@ public:
 	virtual bool OnCollided(class MonsterClass* monster, time_t collided_time);
 
 	virtual XMMATRIX GetGlobalShapeTransform(time_t curr_time) const;
-
-	static void initialize(const std::string& model_name);
-
-private:
-	static std::string model_name_;
 };
 
 class SkillObjectBasic : public SkillObjectClass
@@ -111,12 +94,6 @@ public:
 	virtual bool OnCollided(class MonsterClass* monster, time_t collided_time);
 
 	virtual XMMATRIX GetGlobalShapeTransform(time_t curr_time) const;
-
-	static void initialize(const std::string& model_name);
-	
-
-private:
-	static std::string model_name_;
 };
 
 class SkillObjectShield : public SkillObjectClass
@@ -140,13 +117,6 @@ public:
 	virtual bool OnCollided(class MonsterClass* monster, time_t collided_time);
 
 	virtual XMMATRIX GetGlobalShapeTransform(time_t curr_time) const;
-
-	static void initialize(const std::string& model_name);
-	
-
-private:
-	static std::string model_name_;
-
 };
 
 class SkillObjectGuardian : public SkillObjectClass
@@ -170,15 +140,8 @@ public:
 
 	virtual XMMATRIX GetGlobalShapeTransform(time_t curr_time) const;
 
-	static void initialize(const std::string& model_name);
-
-
 	inline void SetPosition(int x, int y)
 	{
 		position_ = Vector2d(x, y);
 	}
-
-private:
-	static std::string model_name_;
-
 };
