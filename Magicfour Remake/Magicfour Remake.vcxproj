@@ -177,7 +177,6 @@
     <ClCompile Include="source\ui\MonsterUI.cc" />
     <ClCompile Include="source\ui\SystemUI.cc" />
     <ClCompile Include="source\ui\UserInterfaceClass.cc" />
-    <ClCompile Include="source\util\TimerClass.cc" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="include\core\AnimatedObjectClass.hh" />
@@ -241,7 +240,9 @@
     <ClInclude Include="include\util\CollisionProcessor.hh" />
     <ClInclude Include="include\util\RandomClass.hh" />
     <ClInclude Include="include\util\ResourceMap.hh" />
-    <ClInclude Include="include\util\TimerClass.hh" />
+    <ClCompile Include="include\util\TimerClass.ixx">
+      <FileType>Document</FileType>
+    </ClCompile>
     <ClInclude Include="include\core\Skill.hh" />
   </ItemGroup>
   <ItemGroup>

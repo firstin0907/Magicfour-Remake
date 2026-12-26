@@ -13,6 +13,8 @@
 #include "shader/ShaderManager.hh"
 #include "core/global.hh"
 
+import TimerModule;
+
 class ApplicationClass
 {
 private:
@@ -51,7 +53,7 @@ private:
 
 	unique_ptr<class ShaderManager>		shader_manager_;
 
-	unique_ptr<class TimerClass>			timer_;
+	unique_ptr<TimerClass>			timer_;
 	unique_ptr<class UserInterfaceClass>	user_interface_;
 
 	std::unordered_map<std::string, shared_ptr<class IGameScene>> scenes_;

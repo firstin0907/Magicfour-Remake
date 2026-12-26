@@ -119,9 +119,6 @@
     <ClCompile Include="source\core\SystemClass.cc">
       <Filter>소스 파일\core</Filter>
     </ClCompile>
-    <ClCompile Include="source\util\TimerClass.cc">
-      <Filter>소스 파일\util</Filter>
-    </ClCompile>
     <ClCompile Include="source\game-object\CharacterClass.cc">
       <Filter>소스 파일\game-object</Filter>
     </ClCompile>
@@ -227,12 +224,12 @@
     <ClCompile Include="include\shader\ShaderBase.ixx">
       <Filter>헤더 파일\shader</Filter>
     </ClCompile>
+    <ClCompile Include="include\util\TimerClass.ixx">
+      <Filter>소스 파일\util</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="include\util\RandomClass.hh">
-      <Filter>헤더 파일\util</Filter>
-    </ClInclude>
-    <ClInclude Include="include\util\TimerClass.hh">
       <Filter>헤더 파일\util</Filter>
     </ClInclude>
     <ClInclude Include="include\util\CollisionProcessor.hh">

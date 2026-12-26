@@ -44,7 +44,6 @@
 #include "ui/UserInterfaceClass.hh"
 #include "ui/MonsterUI.hh"
 
-#include "util/TimerClass.hh"
 #include "util/RandomClass.hh"
 #include "util/CollisionProcessor.hh"
 
@@ -52,6 +51,8 @@
 #include "scenes/TitleScene.hh"
 #include "scenes/GameplayScene.hh"
 #include "scenes/SettingScene.hh"
+
+import TimerModule;
 
 using namespace std;
 using namespace DirectX;
@@ -187,7 +188,7 @@ ApplicationClass::ApplicationClass(ConfigManager* config, HWND hwnd, InputClass*
 	current_scene_ = scenes_["InitScene"];
 
 	game_state_ = GameState::kGameRun;
-	state_start_time_ = timer_->GetTime();
+	state_start_time_ = timer_->GetTime().count();
 }
 
 ApplicationClass::~ApplicationClass()
@@ -200,8 +201,8 @@ bool ApplicationClass::Frame(InputClass* input)
 	if (input->IsKeyPressed(DIK_ESCAPE)) return false;
 
 	timer_->Frame();
-	current_scene_->Frame(timer_->GetTime(), timer_->GetElapsedTime(), sound_.get());
-	current_scene_->Render(timer_->GetTime(), timer_->GetElapsedTime(), shader_manager_.get(), graphic_resources_.get());
+	current_scene_->Frame(timer_->GetTime().count(), timer_->GetElapsedTime().count(), sound_.get());
+	current_scene_->Render(timer_->GetTime().count(), timer_->GetElapsedTime().count(), shader_manager_.get(), graphic_resources_.get());
 
 	direct3d_->BeginScene(0.0f, 0.0f, 0.5f, 1.0f); // Clear the buffers to begin the scene.
 	
@@ -209,7 +210,7 @@ bool ApplicationClass::Frame(InputClass* input)
 
 	direct3d_->SetDepthStencilState(D3DClass::DepthStencilMode::Disabled2D);
 	direct3d_->SetAlphaBlending(D3DClass::BlendStateMode::AlphaDisable);
-	current_scene_->RenderUI(timer_->GetTime(), timer_->GetElapsedTime(), user_interface_.get());
+	current_scene_->RenderUI(timer_->GetTime().count(), timer_->GetElapsedTime().count(), user_interface_.get());
 	
 	direct3d_->EndScene(); // Present the rendered scene to the screen.
 	
@@ -233,8 +234,8 @@ bool ApplicationClass::Frame(InputClass* input)
 		}
 	}
 
-	time_t curr_time = timer_->GetTime();
-	time_t time_delta = timer_->GetElapsedTime();
+	time_t curr_time = timer_->GetTime().count();
+	time_t time_delta = timer_->GetElapsedTime().count();
 
 	graphic_resources_->particle_system_.get("star-spread")->Frame(curr_time, time_delta, direct3d_->GetDeviceContext());
 	graphic_resources_->particle_system_.get("dust-spread")->Frame(curr_time, time_delta, direct3d_->GetDeviceContext());
