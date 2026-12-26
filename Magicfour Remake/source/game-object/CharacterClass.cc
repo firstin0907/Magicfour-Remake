@@ -605,7 +605,7 @@ std::unordered_map<std::string, XMMATRIX> CharacterClass::GetShapeMatrices(time_
 {
 	// TODO: Fix It. (prev_state_'s state time is not considered.)
 	auto lerp_shape = AnimatedObjectClass::MergeFrameShapes(
-		GetShapeMatricesAtState(prev_state_, (float)GetStateTime(curr_time) / 1000.0f),
+		GetShapeMatricesAtState(prev_state_, (float)GetPrevStateTime(curr_time) / 1000.0f),
 		GetShapeMatricesAtState(state_,      (float)GetStateTime(curr_time) / 1000.0f),
 		min(1.0f, (float)GetStateTime(curr_time) / 100.0f));
 
