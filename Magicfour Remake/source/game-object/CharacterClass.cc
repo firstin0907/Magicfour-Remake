@@ -603,9 +603,8 @@ void CharacterClass::DrawUI(time_t curr_time, time_t time_delta, UserInterfaceCl
 
 std::unordered_map<std::string, XMMATRIX> CharacterClass::GetShapeMatrices(time_t curr_time) const
 {
-	// TODO: Fix It. (prev_state_'s state time is not considered.)
 	auto lerp_shape = AnimatedObjectClass::MergeFrameShapes(
-		GetShapeMatricesAtState(prev_state_, (float)GetStateTime(curr_time) / 1000.0f),
+		GetShapeMatricesAtState(prev_state_, (float)GetPrevStateTime(curr_time) / 1000.0f),
 		GetShapeMatricesAtState(state_,      (float)GetStateTime(curr_time) / 1000.0f),
 		min(1.0f, (float)GetStateTime(curr_time) / 100.0f));
 
